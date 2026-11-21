@@ -1,0 +1,19 @@
+# AIDE exclusion rules for paths that change during normal operation (Ubuntu 22.04, AIDE 0.17.4).
+# Install as /etc/aide/aide.conf.d/99_uca_volatile_exclusions, then re-run aideinit.
+#
+# NOT USED IN THE REPORTED RUNS. The results in the paper were produced with the default
+# Ubuntu AIDE configuration, which reported 23-28 changes before any hardening.
+# Check the rules on your own host before relying on them.
+!/var/log/.*
+!/var/cache/.*
+!/var/lib/apt/lists/.*
+!/var/lib/systemd/.*
+!/var/lib/update-notifier/.*
+!/var/lib/ubuntu-advantage/.*
+!/var/tmp/.*
+!/tmp/.*
+!/run/.*
+# databases and reports written by the measurement itself
+!/var/lib/aide/.*
+!/var/lib/tripwire/.*
+!/var/lib/lynis/.*
