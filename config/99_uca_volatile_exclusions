@@ -4,6 +4,11 @@
 # NOT USED IN THE REPORTED RUNS. The results in the paper were produced with the default
 # Ubuntu AIDE configuration, which reported 23-28 changes before any hardening.
 # Check the rules on your own host before relying on them.
+# runtime and pseudo-filesystems
+!/proc/.*
+!/sys/.*
+!/dev/.*
+# logs, caches, temporary files
 !/var/log/.*
 !/var/cache/.*
 !/var/lib/apt/lists/.*

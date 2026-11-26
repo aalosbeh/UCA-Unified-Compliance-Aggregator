@@ -1,48 +1,63 @@
 # UCA - Unified Compliance Aggregator
 
-Code for the paper "A Unified Compliance Aggregator Framework for Automated Multi-Tool
+Code and data for the paper "A Unified Compliance Aggregator Framework for Automated Multi-Tool
 Hardening Assessment of Linux Systems" by Sheldon Paul, Izzat Alsmadi, and Anas AlSobeh
-(manuscript under review at *Computers*, MDPI). The same code is submitted with the paper as
+(manuscript under review at *Computers*, MDPI). The same material is submitted with the paper as
 Supplementary Material S1.
+
+## What UCA scores
+
+UCA runs six tools on an Ubuntu 22.04 host but scores only the three configuration-compliance tools:
+
+    UCA = (0.20 Lynis + 0.15 OpenSCAP Standard + 0.20 OpenSCAP CIS Level 1 Server) / 0.55
+
+OpenSCAP scores are the share of evaluated rules that passed, pass / (pass + fail).
+Network exposure (nmap) and file integrity (AIDE, Tripwire) are reported as separate observations:
+open ports, firewall state, and NSE findings for each state, and integrity findings to be reviewed
+one by one. The paper explains why: a bounded exposure score saturated after one configuration
+step, and integrity change counts cannot reveal tampering through a composite.
+
+The data-collection notebooks also compute an older six-component score (key `uca` in their JSON
+output, weights Lynis 0.20, OpenSCAP Standard 0.15, AIDE 0.15, Tripwire 0.15, OpenSCAP CIS 0.20,
+exposure 0.15). The paper reports it, and a four-component variant with the exposure score, only
+for comparison. `analysis/uca_analysis.py` computes all three.
 
 ## Contents
 
 | Path | What it is |
 |---|---|
 | `notebooks/01_setup_slice.ipynb` | Creates the FABRIC slice and installs the tools. Cell 5 must say GATE PASSED. |
-| `notebooks/02_uca_experiment.ipynb` | Main experiment: one node (`full`) goes from the reverted baseline to partial to full hardening; all six tools run at each level; repeated 5 times. |
+| `notebooks/02_uca_experiment.ipynb` | Five-run experiment: one node (`full`) goes from the reverted baseline to partial to full hardening; all six tools run at each level. |
 | `notebooks/03_case_studies.ipynb` | Web server and DVWA case studies. Run Cells 1 to 5b of notebook 02 first in the same kernel. |
-| `analysis/uca_analysis.py` | Reproduces every number in Sections 5-7 of the paper from the reported component scores (composite, sensitivity, leave-one-out, random weights, fresh-node bound, correlations, simulated file modification). Needs Python 3 and numpy. |
+| `data/traceability_run_2026-11-21/` | Complete data of the traceability run on the `baseline` (Web) node: run manifest, score summaries for each level, independent configuration checks, and raw Lynis, OpenSCAP (XCCDF results), Tripwire, AIDE, and nmap (XML) outputs. |
+| `analysis/uca_analysis.py` | Reproduces every number in Sections 5-7 of the paper from the reported component scores, and checks the traceability-run summaries against the raw outputs (`--run data/traceability_run_2026-11-21`). Needs Python 3 and numpy. |
 | `analysis/make_architecture.py` | Draws Figure 1. Needs matplotlib. |
 | `config/99_uca_volatile_exclusions` | AIDE exclusion rules for volatile paths, for future runs. **Not used in the reported runs.** |
 
-The notebooks are the versions used to collect the reported data and are unchanged.
+The notebooks are the versions used to collect the data of the five-run experiment and the case
+studies, and they are unchanged.
 
-## Composite reported in the paper
+## Notes on the data
 
-The notebooks run six tools and also compute a six-component score with the weights
-Lynis 0.20, OpenSCAP Standard 0.15, AIDE 0.15, Tripwire 0.15, OpenSCAP CIS 0.20,
-exposure 0.15 (key `uca` in the saved JSON files). The paper reports this score only for
-comparison. The composite used in the paper excludes AIDE and Tripwire:
-
-    UCA = (0.20 Lynis + 0.15 OpenSCAP Standard + 0.20 OpenSCAP CIS + 0.15 Exposure) / 0.70
-
-AIDE and Tripwire findings are reported separately as an integrity channel.
-`analysis/uca_analysis.py` computes the composite from the component scores.
-
-Exposure score = max(0, min(100, 100 - 3 x open ports - 10 x NSE findings labelled VULNERABLE + 10 if ufw is active)).
-The CVE inventory from `vulners` is recorded but not scored.
-
-## Notes
-
-- OpenSCAP profiles: `xccdf_org.ssgproject.content_profile_standard` and
+- **Traceability run.** The node had been hardened for Case Study 1 and only its configuration files
+  had been reverted, so the SSH hardening was already present at the baseline. In this run the AIDE
+  check failed (no configuration file was passed), and the Tripwire policy was not the scoped policy
+  of the main experiment (86,167 objects). Raw outputs exist for the final state only; the summaries
+  cover all three levels. The script that collected this run is not yet in this repository.
+- **Redaction.** In the raw OpenSCAP and nmap files of the traceability run, globally routable and
+  link-local IPv6 addresses and MAC addresses were replaced with `REDACTED-...`. Nothing else was changed.
+- **Port scope.** In the five-run experiment and the case studies, nmap probed six TCP ports
+  (22, 80, 443, 8080, 3306, 5432). The traceability run scanned the 1000 most common TCP ports.
+- **OpenSCAP profiles.** `xccdf_org.ssgproject.content_profile_standard` and
   `xccdf_org.ssgproject.content_profile_cis_level1_server` from ComplianceAsCode v0.1.72
   (`ssg-ubuntu2204-ds.xml`). The Standard profile is not a DISA STIG profile.
 - The slice has five nodes. The `partial` node is created but not used for any reported result.
-- Cell 8 of notebook 02 still computes a paired t-test. The paper does not report it, because
-  the five runs are repeated measurements of one host.
+- Cell 8 of notebook 02 still computes a paired t-test. The paper does not report it, because the
+  five runs are repeated measurements of one host.
+- The raw outputs of the five-run experiment and the case studies are available from the
+  corresponding author on request.
 
-## Before running
+## Before running the notebooks
 
 - You need a FABRIC account with a project and a working fablib setup.
 - Set `TW_PASS` (Tripwire passphrase) in Cell 1 of notebooks 01 and 02. Use the same value in both.
