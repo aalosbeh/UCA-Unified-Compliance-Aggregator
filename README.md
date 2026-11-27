@@ -1,9 +1,11 @@
 # UCA - Unified Compliance Aggregator
 
-Code and data for the paper "A Unified Compliance Aggregator Framework for Automated Multi-Tool
+Code for the paper "A Unified Compliance Aggregator Framework for Automated Multi-Tool
 Hardening Assessment of Linux Systems" by Sheldon Paul, Izzat Alsmadi, and Anas AlSobeh
-(manuscript under review at *Computers*, MDPI). The same material is submitted with the paper as
-Supplementary Material S1.
+(manuscript under review at *Computers*, MDPI). The same code is submitted with the paper as
+Supplementary Material S1. This repository holds code only. The data of the traceability run
+(run manifest, score summaries, independent checks, and raw tool outputs) are submitted with the
+paper as Supplementary Material S2.
 
 ## What UCA scores
 
@@ -29,22 +31,21 @@ for comparison. `analysis/uca_analysis.py` computes all three.
 | `notebooks/01_setup_slice.ipynb` | Creates the FABRIC slice and installs the tools. Cell 5 must say GATE PASSED. |
 | `notebooks/02_uca_experiment.ipynb` | Five-run experiment: one node (`full`) goes from the reverted baseline to partial to full hardening; all six tools run at each level. |
 | `notebooks/03_case_studies.ipynb` | Web server and DVWA case studies. Run Cells 1 to 5b of notebook 02 first in the same kernel. |
-| `data/traceability_run_2026-11-21/` | Complete data of the traceability run on the `baseline` (Web) node: run manifest, score summaries for each level, independent configuration checks, and raw Lynis, OpenSCAP (XCCDF results), Tripwire, AIDE, and nmap (XML) outputs. |
-| `analysis/uca_analysis.py` | Reproduces every number in Sections 5-7 of the paper from the reported component scores, and checks the traceability-run summaries against the raw outputs (`--run data/traceability_run_2026-11-21`). Needs Python 3 and numpy. |
+| `analysis/uca_analysis.py` | Reproduces every number in Sections 5-7 of the paper from the reported component scores, and checks the traceability-run summaries against the raw outputs (`--run <folder of Supplementary S2>`). Needs Python 3 and numpy. |
 | `analysis/make_architecture.py` | Draws Figure 1. Needs matplotlib. |
 | `config/99_uca_volatile_exclusions` | AIDE exclusion rules for volatile paths, for future runs. **Not used in the reported runs.** |
 
 The notebooks are the versions used to collect the data of the five-run experiment and the case
 studies, and they are unchanged.
 
-## Notes on the data
+## Notes on the data (not included here)
 
 - **Traceability run.** The node had been hardened for Case Study 1 and only its configuration files
   had been reverted, so the SSH hardening was already present at the baseline. In this run the AIDE
   check failed (no configuration file was passed), and the Tripwire policy was not the scoped policy
   of the main experiment (86,167 objects). Raw outputs exist for the final state only; the summaries
   cover all three levels. The script that collected this run is not yet in this repository.
-- **Redaction.** In the raw OpenSCAP and nmap files of the traceability run, globally routable and
+- **Redaction.** In the raw OpenSCAP and nmap files of the traceability run (Supplementary S2), globally routable and
   link-local IPv6 addresses and MAC addresses were replaced with `REDACTED-...`. Nothing else was changed.
 - **Port scope.** In the five-run experiment and the case studies, nmap probed six TCP ports
   (22, 80, 443, 8080, 3306, 5432). The traceability run scanned the 1000 most common TCP ports.
@@ -66,3 +67,7 @@ studies, and they are unchanged.
 ## Requirements
 
 Python 3, fabrictestbed-extensions, numpy, scipy, matplotlib.
+
+## Licence
+
+MIT. See `LICENSE`.
