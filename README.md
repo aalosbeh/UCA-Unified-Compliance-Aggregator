@@ -32,7 +32,7 @@ for comparison. `analysis/uca_analysis.py` computes all three.
 | `notebooks/02_uca_experiment.ipynb` | Five-run experiment: one node (`full`) goes from the reverted baseline to partial to full hardening; all six tools run at each level. |
 | `notebooks/03_case_studies.ipynb` | Web server and DVWA case studies. Run Cells 1 to 5b of notebook 02 first in the same kernel. |
 | `analysis/uca_analysis.py` | Reproduces every number in Sections 5-7 of the paper from the reported component scores, and checks the traceability-run summaries against the raw outputs (`--run <folder of Supplementary S2>`). Needs Python 3 and numpy. |
-| `analysis/make_architecture.py` | Draws Figure 1. Needs matplotlib. |
+| `analysis/make_figures.py` | Draws Figures 1-3 of the paper (`python3 analysis/make_figures.py OUTDIR`). Needs matplotlib. |
 | `config/99_uca_volatile_exclusions` | AIDE exclusion rules for volatile paths, for future runs. **Not used in the reported runs.** |
 
 The notebooks are the versions used to collect the data of the five-run experiment and the case
